@@ -1,0 +1,11 @@
+--- a/src/screen.c
++++ b/src/screen.c
+@@ -4072,7 +4072,7 @@
+     if (s->pendingCommands)
+     {
+ 	makeScreenCurrent (s);
+-	glFinish ();
++	glFlush ();
+ 
+ 	s->pendingCommands = FALSE;
+     }

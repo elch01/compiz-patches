@@ -1,0 +1,33 @@
+--- a/src/display.c
++++ b/src/display.c
+@@ -1742,6 +1742,30 @@
+ 	    else
+ 		doPoll (0);
+ 
++	    /* doPoll may have returned early because events arrived before the
++	       frame interval elapsed.  Check whether enough time has passed
++	       anyway so we don't starve painting during continuous input. */
++	    if (time != 0)
++	    {
++		struct timeval nowv;
++		gettimeofday (&nowv, 0);
++		for (d = core.displays; d; d = d->next)
++		{
++		    for (s = d->screens; s; s = s->next)
++		    {
++			if (!s->damageMask)
++			    continue;
++			if (TIMEVALDIFF (&nowv, &s->lastRedraw) >= s->redrawTime)
++			{
++			    time = 0;
++			    break;
++			}
++		    }
++		    if (time == 0)
++			break;
++		}
++	    }
++
+ 	    if (time == 0)
+ 	    {
+ 		gettimeofday (&tv, 0);
